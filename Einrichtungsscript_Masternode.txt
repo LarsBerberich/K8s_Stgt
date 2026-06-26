@@ -1,0 +1,329 @@
+#!/usr/bin/env bash
+
+# Error handling
+set -euo pipefail
+
+# Modes:
+#   1) prep-existing-cp      -> run on an EXISTING control-plane node
+#   2) install-join-new-cp   -> run on the NEW Raspberry Pi node
+#   3) post-check            -> run on any control-plane node after join
+#
+# Requirements:
+# - Run as root (or via sudo)
+# - Debian/Ubuntu/Raspberry Pi OS 64-bit on the new Pi
+# - Existing cluster created with kubeadm
+# - Existing cluster must have a stable controlPlaneEndpoint (VIP/LB)
+
+# Kubernetes minor version used by this script:
+K8S_MINOR="v1.35"
+
+# Optional exact package versions; leave empty to install latest packages from the v1.35 repo.
+# Example: K8S_PKG_VERSION="1.35.0-1.1"
+K8S_PKG_VERSION="${K8S_PKG_VERSION:-}"
+
+# Optional: set to "true" if you want post-check to restart CoreDNS.
+POST_RESTART_COREDNS="${POST_RESTART_COREDNS:-true}"
+
+# Where to save the generated join command on existing CP
+JOIN_TEXT_FILE="${JOIN_TEXT_FILE:-/root/control-plane-join.txt}"
+JOIN_SH_FILE="${JOIN_SH_FILE:-/root/control-plane-join.sh}"
+
+log()  { echo -e "\033[1;32m[INFO]\033[0m $*"; }
+warn() { echo -e "\033[1;33m[WARN]\033[0m $*" >&2; }
+err()  { echo -e "\033[1;31m[ERR ]\033[0m $*" >&2; }
+
+need_root() {
+  if [[ "${EUID}" -ne 0 ]]; then
+    err "Please run as root (or via sudo)."
+    exit 1
+  fi
+}
+
+require_cmd() {
+  command -v "$1" >/dev/null 2>&1 || {
+    err "Required command not found: $1"
+    exit 1
+  }
+}
+
+prepare_os_common() {
+  # 1. disable swap 
+  # disable swap as kubernetes needs stable resources with stable performance. Swap too slow.
+  # 2. load kernel modules
+  # 3. configure CRI modules
+
+  log "updating system"
+  apt-get update -y -qq
+  apt-get upgrade -y -qq
+
+  log "Disabling swap (current session + persistent fstab change if present)..."
+  swapoff -a || true
+  if grep -Eq '^\s*[^#]+\s+\S+\s+swap\s+' /etc/fstab; then
+    cp /etc/fstab /etc/fstab.bak.$(date +%s)
+    sed -ri '/\sswap\s/s/^/#/' /etc/fstab
+  fi
+
+  # On Raspberry Pi OS / Bookworm some systems use zram. Disable if present.
+  # generator-conf and systemctl mask are required because of system updates
+  if systemctl list-unit-files | grep -q '^systemd-zram-setup'; then
+    warn "Detected systemd zram units; attempting to stop them."
+    if [ -f /etc/systemd/zram-generator.conf ]; then
+      cp /etc/systemd/zram-generator.conf /tmp/zram-generator.conf.bak.$(date +%s)
+      sed -ri 's/^zram-size=.*/zram-size=0/' /etc/systemd/zram-generator.conf
+    fi
+    systemctl stop 'systemd-zram-setup@zram0.service' || true
+    systemctl mask 'systemd-zram-setup@zram0.service' || true
+    swapoff -a || true
+  fi
+
+  # 2. part of prepare_os_common
+  log "Loading required kernel modules..."
+  cat >/etc/modules-load.d/k8s.conf <<'EOF'
+overlay
+br_netfilter
+EOF
+  modprobe overlay || true
+  modprobe br_netfilter || true
+
+  log "Configuring sysctl for Kubernetes networking..."
+  cat >/etc/sysctl.d/99-kubernetes-cri.conf <<'EOF'
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+EOF
+  sysctl --system
+
+  log "Enabling cgroup on restart"
+  sed -i '/$/ cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory/' /boot/firmware/cmdline.txt
+
+  log "Installing base packages..."
+  apt-get update
+  apt-get install -y apt-transport-https ca-certificates curl gpg jq sed awk grep coreutils bash-completion software-properties-common
+
+  log "Installing containerd..."
+  apt-get install -y containerd
+
+  log "Configuring containerd with systemd cgroups..."
+  mkdir -p /etc/containerd
+  if [[ ! -f /etc/containerd/config.toml ]]; then
+    containerd config default >/etc/containerd/config.toml
+  fi
+  sed -ri 's/^(\s*SystemdCgroup\s*=\s*)false/\1true/' /etc/containerd/config.toml
+
+  # Optional but commonly useful on newer releases
+  sed -ri 's#^\s*sandbox_image\s*=.*#    sandbox_image = "registry.k8s.io/pause:3.10"#' /etc/containerd/config.toml || true
+
+  systemctl daemon-reload
+  systemctl enable --now containerd
+
+  log "Adding official Kubernetes ${K8S_MINOR} APT repository..."
+  mkdir -p -m 755 /etc/apt/keyrings
+  curl -fsSL "https://pkgs.k8s.io/core:/stable:/${K8S_MINOR}/deb/Release.key" \
+    | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+  cat >/etc/apt/sources.list.d/kubernetes.list <<EOF
+deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${K8S_MINOR}/deb/ /
+EOF
+
+  apt-get update
+
+  if [[ -n "${K8S_PKG_VERSION}" ]]; then
+    log "Installing kubelet/kubeadm/kubectl pinned to ${K8S_PKG_VERSION}..."
+    apt-get install -y \
+      "kubelet=${K8S_PKG_VERSION}" \
+      "kubeadm=${K8S_PKG_VERSION}" \
+      "kubectl=${K8S_PKG_VERSION}"
+  else
+    log "Installing kubelet/kubeadm/kubectl from ${K8S_MINOR} repo..."
+    apt-get install -y kubelet kubeadm kubectl
+  fi
+
+  apt-mark hold kubelet kubeadm kubectl
+  systemctl enable --now kubelet
+
+  log "Base OS + Kubernetes tool installation complete."
+}
+
+extract_control_plane_endpoint() {
+  export KUBECONFIG=/etc/kubernetes/admin.conf
+  kubectl -n kube-system get cm kubeadm-config -o jsonpath='{.data.ClusterConfiguration}' \
+    | awk -F': ' '/^controlPlaneEndpoint:/{gsub(/"/,"",$2); print $2; exit}'
+}
+
+prepare_existing_control_plane() {
+  require_cmd kubectl
+  require_cmd kubeadm
+
+  if [[ ! -f /etc/kubernetes/admin.conf ]]; then
+    err "/etc/kubernetes/admin.conf not found. Are you on an existing control-plane node?"
+    exit 1
+  fi
+
+  export KUBECONFIG=/etc/kubernetes/admin.conf
+
+  log "Checking cluster controlPlaneEndpoint..."
+  local cp_endpoint
+  cp_endpoint="$(extract_control_plane_endpoint || true)"
+
+  if [[ -z "${cp_endpoint:-}" ]]; then
+    err "Cluster has no controlPlaneEndpoint configured."
+    err "You need a stable API endpoint (VIP/LB) before safely adding a second control-plane node."
+    err "Current script will not continue in this state."
+    exit 2
+  fi
+
+  log "controlPlaneEndpoint detected: ${cp_endpoint}"
+
+  log "Generating a fresh certificate key (valid for a short time)..."
+  # kubeadm prints the cert key on the last non-empty line
+  local cert_key
+  cert_key="$(
+    kubeadm init phase upload-certs --upload-certs 2>/dev/null \
+      | awk 'NF {line=$0} END {print line}'
+  )"
+
+  if [[ ! "${cert_key}" =~ ^[a-f0-9]{64}$ ]]; then
+    err "Could not parse certificate key from kubeadm output."
+    exit 3
+  fi
+
+  log "Generating a fresh base join command..."
+  local join_base
+  join_base="$(kubeadm token create --print-join-command)"
+
+  if [[ -z "${join_base}" ]]; then
+    err "Failed to generate kubeadm join command."
+    exit 4
+  fi
+
+  local join_cmd
+  join_cmd="${join_base} --control-plane --certificate-key ${cert_key}"
+
+  log "Saving control-plane join command to:"
+  log "  ${JOIN_TEXT_FILE}"
+  log "  ${JOIN_SH_FILE}"
+
+  printf '%s\n' "${join_cmd}" > "${JOIN_TEXT_FILE}"
+  cat > "${JOIN_SH_FILE}" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+${join_cmd}
+EOF
+  chmod 700 "${JOIN_SH_FILE}"
+
+  cat <<EOF
+
+=== Control-plane join command generated successfully ===
+
+${join_cmd}
+
+Next steps:
+1) Copy ${JOIN_TEXT_FILE} (or ${JOIN_SH_FILE}) to the NEW Raspberry Pi.
+2) On the NEW Raspberry Pi, run:
+     sudo JOIN_CMD='$(cat "${JOIN_TEXT_FILE}")' ./add-control-plane-rpi.sh install-join-new-cp
+
+EOF
+}
+
+join_new_control_plane() {
+  if [[ -z "${JOIN_CMD:-}" ]]; then
+    err "JOIN_CMD environment variable is empty."
+    err "Example:"
+    err "  sudo JOIN_CMD='kubeadm join ... --control-plane --certificate-key ...' ./add-control-plane-rpi.sh install-join-new-cp"
+    exit 5
+  fi
+
+  prepare_os_common
+
+  log "Pre-pulling Kubernetes images (optional but useful)..."
+  kubeadm config images pull || true
+
+  log "Joining this node to the cluster as a control-plane node..."
+  # shellcheck disable=SC2086
+  ${JOIN_CMD}
+
+  mkdir -p /root/.kube
+  if [[ -f /etc/kubernetes/admin.conf ]]; then
+    cp -f /etc/kubernetes/admin.conf /root/.kube/config
+    chmod 600 /root/.kube/config
+  fi
+
+  log "Join complete."
+  log "Local verification (if admin.conf exists on this node):"
+  KUBECONFIG=/etc/kubernetes/admin.conf kubectl get nodes -o wide || true
+
+  cat <<'EOF'
+
+=== Next step on any existing control-plane node ===
+Run:
+  sudo ./add-control-plane-rpi.sh post-check
+
+EOF
+}
+
+post_check() {
+  require_cmd kubectl
+
+  if [[ -f /etc/kubernetes/admin.conf ]]; then
+    export KUBECONFIG=/etc/kubernetes/admin.conf
+  elif [[ -n "${KUBECONFIG:-}" && -f "${KUBECONFIG}" ]]; then
+    :
+  else
+    err "No usable kubeconfig found. Run this on a control-plane node or export KUBECONFIG."
+    exit 6
+  fi
+
+  log "Cluster nodes:"
+  kubectl get nodes -o wide
+
+  log "Control-plane pods:"
+  kubectl -n kube-system get pods -o wide | egrep 'etcd|kube-apiserver|kube-controller-manager|kube-scheduler|coredns' || true
+
+  if [[ "${POST_RESTART_COREDNS}" == "true" ]]; then
+    log "Restarting CoreDNS deployment to rebalance pods after adding the new control-plane node..."
+    kubectl -n kube-system rollout restart deployment coredns || true
+  else
+    warn "Skipping CoreDNS restart because POST_RESTART_COREDNS=${POST_RESTART_COREDNS}"
+  fi
+
+  log "Done."
+}
+
+usage() {
+  cat <<'EOF'
+Usage:
+  sudo ./add-control-plane-rpi.sh prep-existing-cp
+  sudo JOIN_CMD='kubeadm join ... --control-plane --certificate-key ...' ./add-control-plane-rpi.sh install-join-new-cp
+  sudo ./add-control-plane-rpi.sh post-check
+
+Environment variables:
+  K8S_PKG_VERSION        Optional exact package version, e.g. 1.35.0-1.1
+  JOIN_CMD               Required for install-join-new-cp
+  POST_RESTART_COREDNS   true|false (default: true)
+  JOIN_TEXT_FILE         Default: /root/control-plane-join.txt
+  JOIN_SH_FILE           Default: /root/control-plane-join.sh
+EOF
+}
+
+main() {
+  need_root
+
+  local mode="${1:-}"
+  case "${mode}" in
+    prep-existing-cp)
+      prepare_existing_control_plane
+      ;;
+    install-join-new-cp)
+      join_new_control_plane
+      ;;
+    post-check)
+      post_check
+      ;;
+    *)
+      usage
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

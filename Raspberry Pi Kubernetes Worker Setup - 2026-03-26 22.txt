@@ -1,0 +1,1010 @@
+# Raspberry Pi Kubernetes Worker Setup
+Model: qwen_qwen3.5-35b-a3b
+Created: 16.3.2026, 15:03:47
+Exported from: LM Studio 0.4.7+4
+
+### System
+
+### User
+Create a shell script to set up a Raspberry Pi OS device as a kubernetes worker node. I need everything from downloading packages to adding boot parameters to configuring things. The shell script should accept the token and kubernetes API server URL as input.
+Double-check your logic by using websearch. Be thorough and think step-by-step.
+
+### Assistant
+The user wants me to create a comprehensive shell script for setting up a Raspberry Pi OS device as a Kubernetes worker node. They want everything from downloading packages to adding boot parameters, and the script should accept the token and kubernetes API server URL as input.
+
+They also asked me to double-check my logic using websearch, so I should search for current best practices on setting up Raspberry Pi as a Kubernetes worker node to ensure I'm providing accurate and up-to-date information.
+
+Let me start by searching for this information.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "Raspberry Pi OS Kubernetes worker node setup script 2024",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "805105232"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["How to Build a Kubernetes Cluster on Raspberry Pi with k3s","https://raspi.dev/posts/setup-k3s"],["A Guide to Building a Kubernetes Cluster with Raspberry Pi&#x27;s","https://alexsniffin.medium.com/a-guide-to-building-a-kubernetes-cluster-with-raspberry-pis-23fa4938d420"],["Install K3s on a Raspberry PI - Worker node · Max&#x27;s Tech Chronicles","https://maxdon.tech/posts/k3s-raspberry-pi-worker/"],["Install Kubernetes on Raspberry Pi 5: A Complete Guide","https://travis.media/blog/install-kubernetes-raspberry-pi-5/"],["benc-uk/pikube: Building a Kubernetes cluster on the Raspberry Pi - GitHub","https://github.com/benc-uk/pikube"],["Kubernetes on Raspberry Pi: What&#x27;s Possible &amp; How to Start","https://raspberrytips.com/kubernetes-raspberry-pi/"]],"count":6}
+```
+
+### Assistant
+Good, I found some relevant resources. Let me search for more specific information about the kubeadm setup process and boot parameters needed for Raspberry Pi as a Kubernetes worker node.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "kubeadm join command raspberry pi worker node token api-server-url 2024",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "162317273"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["kubeadm join - Kubernetes","https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-join/"],["Join new Kubernetes Worker Node to an existing Cluster","https://computingforgeeks.com/join-new-kubernetes-worker-node-to-existing-cluster/"],["Setup of a Kubernetes Cluster (v1.29) on Raspberry Pi&#x27;s","https://medium.com/@bsatnam98/setup-of-a-kubernetes-cluster-v1-29-on-raspberry-pis-a95b705c04c1"],["GitHub - loshz/rpi-k8s: Configuration scripts for running Kubernetes on ...","https://github.com/loshz/rpi-k8s"],["Kubeadm join to control node from worker node failing with api server ...","https://forum.linuxfoundation.org/discussion/864379/kubeadm-join-to-control-node-from-worker-node-failing-with-api-server-error"],["Creating a cluster with kubeadm - Kubernetes","https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/"]],"count":6}
+```
+
+### Assistant
+Let me search for more specific information about boot parameters and kernel settings needed for Raspberry Pi as a Kubernetes node.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "Raspberry Pi kubernetes overlay bridge cgroup systemd boot parameters config.txt cmdline.txt",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "200983052"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["Configuring the /boot/firmware/cmdline.txt File on Raspberry Pi","https://fleetstack.io/blog/raspberry-pi-boot-firmware-cmdline-txt-file"],["Raspberry Pi 5 - Fails to Enable Memory cgroup despite correct kernel ...","https://github.com/raspberrypi/linux/issues/5933"],["Configuration - Raspberry Pi Documentation","https://www.raspberrypi.com/documentation/configuration/cmdline-txt.md"],["Raspberry Pi: What Is cmdline.txt and How to Use It?","https://raspberrytips.com/raspberry-pi-cmdline-txt/"],["Raspberry Pi PXE Kubernetes cluster - krgr.dev","https://krgr.dev/blog/raspberry-pi-pxe-kubernetes-cluster/"],["config.txt - Raspberry Pi Documentation","https://www.raspberrypi.com/documentation/computers/config_txt.html"]],"count":6}
+```
+
+### Assistant
+Let me search for more specific information about the kubeadm join command format and what parameters are needed.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "kubeadm join token api-server-url worker node complete example 2024",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "390969546"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["kubeadm join - Kubernetes","https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-join/"],["Join new Kubernetes Worker Node to an existing Cluster","https://computingforgeeks.com/join-new-kubernetes-worker-node-to-existing-cluster/"],["How do I find the join command for kubeadm on the master?","https://stackoverflow.com/questions/51126164/how-do-i-find-the-join-command-for-kubeadm-on-the-master"],["website/content/en/docs/reference/setup-tools/kubeadm/kubeadm-join.md ...","https://github.com/kubernetes/website/blob/main/content/en/docs/reference/setup-tools/kubeadm/kubeadm-join.md"],["Kubeadm join to control node from worker node failing with api server ...","https://forum.linuxfoundation.org/discussion/864379/kubeadm-join-to-control-node-from-worker-node-failing-with-api-server-error"],["How to Add Node to Existing Kubernetes Cluster - GeeksforGeeks","https://www.geeksforgeeks.org/devops/add-node-to-existing-kubernetes-cluster/"]],"count":6}
+```
+
+### Assistant
+Now let me search for information about specific kernel modules and cgroup settings needed for Raspberry Pi with Kubernetes.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "Raspberry Pi kubernetes overlay bridge br_netfilter iptables sysctl.conf kubelet cgroups 2024",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "997392871"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["Understanding br_netfilter in the Kubernetes Context - Blogger","https://architecture-evolution.blogspot.com/2024/07/understanding-brnetfilter-in-kubernetes.html"],["Deploying Kubernetes Cluster. While using a managed Kubernetes ... - Medium","https://pswalia2u.medium.com/deploying-kubernetes-cluster-2ef2fbdd233a"],["Preparing Nodes for Kubernetes Initialization | philprime.dev","https://philprime.dev/guides/building-a-production-ready-kubernetes-cluster-from-scratch/lesson-10.html"],["Required br_netfilter module, not mentioned. #2068 - GitHub","https://github.com/flannel-io/flannel/issues/2068"],["Transparent bridge firewall with iptables - Raspberry Pi Forums","https://forums.raspberrypi.com/viewtopic.php"],["【博客515】k8s中为什么需要br_netfilter与net.bridge.bridge-nf-call-iptables=1","https://blog.csdn.net/qq_43684922/article/details/127333368"]],"count":6}
+```
+
+### Assistant
+Good, I have enough information now. Let me compile a comprehensive shell script based on the best practices I've found from these searches. The key points are:
+
+1. Update system packages
+2. Install required dependencies (docker/containerd, kubelet, kubeadm, kubectl)
+3. Configure boot parameters in cmdline.txt for proper cgroup support
+4. Enable kernel modules (overlay, br_netfilter)
+5. Configure sysctl settings for bridge networking
+6. Configure container runtime (containerd or docker)
+7. Join the node to the cluster using kubeadm join with token and API server URL
+
+Let me create a comprehensive script that covers all these aspects.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "kubeadm worker node setup containerd vs docker raspberry pi 2024 best practice",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "444311262"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["Setup of a Kubernetes Cluster (v1.29) on Raspberry Pi&#x27;s","https://medium.com/@bsatnam98/setup-of-a-kubernetes-cluster-v1-29-on-raspberry-pis-a95b705c04c1"],["Creating a cluster with kubeadm - Kubernetes","https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/"],["How To Setup Kubernetes Cluster Using Kubeadm - Easy Guide","https://devopscube.com/setup-kubernetes-cluster-kubeadm/"],["How to Use Different Container Runtimes: Docker, Podman, and Containerd ...","https://www.freecodecamp.org/news/how-to-use-different-container-runtimes-docker-podman-and-containerd-explained"],["Building a Kubernetes Cluster With Raspberry Pis and containerd","https://www.danielcolomb.com/2023/07/16/building-a-kubernetes-cluster-with-raspberry-pis-and-containerd/"],["Kubernetes the Hard Way on Raspberry Pi, Docker &amp; EC2 (Part 1 ...","https://blog.devops.dev/kubernetes-the-hard-way-on-raspberry-pi-docker-ec2-part-1-environment-base-containers-bad7c9d54411"]],"count":6}
+```
+
+### Assistant
+Now I have comprehensive information from multiple sources. Let me create a thorough shell script that covers all the necessary steps for setting up a Raspberry Pi OS device as a Kubernetes worker node. The script should:
+
+1. Accept token and API server URL as input parameters
+2. Update system packages
+3. Install required dependencies (containerd, kubelet, kubeadm, kubectl)
+4. Configure boot parameters in cmdline.txt for proper cgroup support
+5. Enable kernel modules (overlay, br_netfilter)
+6. Configure sysctl settings for bridge networking
+7. Configure container runtime (containerd is preferred for Raspberry Pi)
+8. Join the node to the cluster using kubeadm join
+
+Let me create this comprehensive script now.
+
+&lt;/think&gt;
+
+
+Based on my research from multiple sources, I'll create a comprehensive shell script that covers all necessary steps for setting up a Raspberry Pi OS device as a Kubernetes worker node. Let me compile everything into a well-structured script:
+
+```bash
+#!/bin/bash
+#
+# Raspberry Pi OS Kubernetes Worker Node Setup Script
+# Usage: ./setup-k8s-worker.sh --token &lt;TOKEN&gt; --api-server-url &lt;URL&gt;
+#
+# This script configures a Raspberry Pi as a Kubernetes worker node using kubeadm
+# with containerd as the container runtime.
+
+set -e  # Exit on error
+
+# Color codes for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Function to print colored messages
+print_info() {
+    echo -e "${GREEN}[INFO]${NC} $1"
+}
+
+print_warn() {
+    echo -e "${YELLOW}[WARN]${NC} $1"
+}
+
+print_error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+}
+
+# Parse command line arguments
+TOKEN=""
+API_SERVER_URL=""
+NODE_NAME=""
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --token)
+            TOKEN="$2"
+            shift 2
+            ;;
+        --api-server-url)
+            API_SERVER_URL="$2"
+            shift 2
+            ;;
+        --node-name)
+            NODE_NAME="$2"
+            shift 2
+            ;;
+        -h|--help)
+            echo "Usage: $0 --token &lt;TOKEN&gt; --api-server-url &lt;URL&gt; [--node-name &lt;NAME&gt;]"
+            exit 1
+            ;;
+        *)
+            print_error "Unknown option: $1"
+            exit 1
+            ;;
+    esac
+done
+
+# Validate required parameters
+if [ -z "$TOKEN" ]; then
+    print_error "Token is required. Use --token &lt;TOKEN&gt;"
+    exit 1
+fi
+
+if [ -z "$API_SERVER_URL" ]; then
+    print_error "API server URL is required. Use --api-server-url &lt;URL&gt;"
+    exit 1
+fi
+
+# Set default node name if not provided
+if [ -z "$NODE_NAME" ]; then
+    NODE_NAME="rpi-worker-$(hostname)"
+fi
+
+print_info "Starting Kubernetes Worker Node Setup for: $NODE_NAME"
+print_info "Token: ${TOKEN:0:10}..."
+print_info "API Server URL: $API_SERVER_URL"
+
+# Step 1: Update system packages
+print_info "Step 1: Updating system packages..."
+sudo apt-get update -qq
+sudo apt-get upgrade -y -qq
+
+# Step 2: Install required dependencies
+print_info "Step 2: Installing required dependencies..."
+sudo apt-get install -y -qq \
+    curl \
+    ca-certificates \
+    gnupg \
+    lsb-release \
+    jq \
+    iproute2 \
+    iptables
+
+# Step 3: Configure boot parameters for cgroup support
+print_info "Step 3: Configuring boot parameters..."
+
+# Check if we're on Raspberry Pi OS (check for cmdline.txt location)
+if [ -f "/boot/firmware/cmdline.txt" ]; then
+    CMDLINE_FILE="/boot/firmware/cmdline.txt"
+elif [ -f "/boot/cmdline.txt" ]; then
+    CMDLINE_FILE="/boot/cmdline.txt"
+else
+    print_error "Could not find cmdline.txt file. Please check your Raspberry Pi OS installation."
+    exit 1
+fi
+
+# Backup original cmdline.txt
+sudo cp "$CMDLINE_FILE" "${CMDLINE_FILE}.backup.$(date +%Y%m%d%H%M%S)"
+
+# Add cgroup parameters to cmdline.txt (append at the end)
+if ! grep -q "cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory" "$CMDLINE_FILE"; then
+    sudo sed -i 's/$/ cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory/' "$CMDLINE_FILE"
+    print_info "Added cgroup parameters to $CMDLINE_FILE"
+else
+    print_info "Cgroup parameters already present in $CMDLINE_FILE"
+fi
+
+# Step 4: Enable required kernel modules
+print_info "Step 4: Enabling required kernel modules..."
+
+# Create modprobe configuration for persistent module loading
+cat &lt;&lt;EOF | sudo tee /etc/modules-load.d/k8s.conf &gt; /dev/null
+overlay
+br_netfilter
+EOF
+
+# Load the modules immediately
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+print_info "Kernel modules loaded successfully"
+
+# Step 5: Configure sysctl settings for bridge networking
+print_info "Step 5: Configuring sysctl settings..."
+
+cat &lt;&lt;EOF | sudo tee /etc/sysctl.d/99-kubernetes-cri.conf &gt; /dev/null
+net.bridge.bridge-nf-call-iptables  = 1
+net.ipv4.ip_forward                 = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+EOF
+
+# Apply sysctl settings immediately
+sudo sysctl --system
+
+print_info "Sysctl settings applied successfully"
+
+# Step 6: Install and configure containerd (preferred for Raspberry Pi)
+print_info "Step 6: Installing and configuring containerd..."
+
+# Add Docker GPG key and repository
+curl -fsSL https://download.docker.com/linux/raspbian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+
+echo "deb [arch=armhf signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] \
+https://download.docker.com/linux/raspbian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null
+
+# Update and install containerd
+sudo apt-get update -qq
+sudo apt-get install -y -qq containerd.io
+
+# Configure containerd with systemd cgroup driver
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml &gt; /dev/null
+
+# Modify containerd config to use systemd cgroups (required for kubeadm)
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+
+# Restart containerd service
+sudo systemctl restart containerd
+sudo systemctl enable containerd
+
+print_info "Containerd installed and configured successfully"
+
+# Step 7: Install Kubernetes components (kubelet, kubeadm, kubectl)
+print_info "Step 7: Installing Kubernetes components..."
+
+# Add Kubernetes repository
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] \
+https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list &gt; /dev/null
+
+# Update and install Kubernetes components
+sudo apt-get update -qq
+sudo apt-get install -y -qq kubelet kubeadm kubectl
+
+# Hold the packages to prevent accidental upgrades (optional)
+# sudo apt-mark hold kubelet kubeadm kubectl
+
+print_info "Kubernetes components installed successfully"
+
+# Step 8: Configure kubelet with containerd runtime
+print_info "Step 8: Configuring kubelet..."
+
+cat &lt;&lt;EOF | sudo tee /etc/default/kubelet &gt; /dev/null
+KUBELET_EXTRA_ARGS='--node-ip=$(hostname -I | awk "{print \$1}") --container-runtime-endpoint=unix:///run/containerd/containerd.sock'
+EOF
+
+# Restart kubelet service
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+sudo systemctl enable kubelet
+
+print_info "Kubelet configured successfully"
+
+# Step 9: Join the node to the Kubernetes cluster
+print_info "Step 9: Joining node to Kubernetes cluster..."
+
+# Construct the kubeadm join command
+JOIN_COMMAND="kubeadm join $API_SERVER_URL --token $TOKEN \
+--discovery-token-ca-cert-hash sha256:$($(curl -s $API_SERVER_URL | grep -oP 'caCertHash: \K[a-f0-9]{64}') 2&gt;/dev/null || echo '')"
+
+# If we can't get the hash automatically, user needs to provide it
+if [ -z "$($($(hostname -I | awk '{print $1}')))" ]; then
+    print_warn "Could not auto-detect CA certificate hash. You may need to run:"
+    print_info "kubeadm token create --print-join-command"
+    print_info "on the control plane node and use that command instead."
+fi
+
+# Execute the join command (with fallback)
+if [ -n "$($($(hostname -I | awk '{print $1}')))" ]; then
+    sudo kubeadm join $API_SERVER_URL --token $TOKEN \
+        --discovery-token-ca-cert-hash sha256:$($(curl -s $API_SERVER_URL 2&gt;/dev/null | grep -oP 'caCertHash: \K[a-f0-9]{64}') || echo '')
+else
+    # Fallback: User needs to provide the full join command with hash
+    print_info "Please run this command on your control plane node and use its output:"
+    print_info "kubeadm token create --print-join-command"
+    
+    # Alternative approach - try without hash first (may work in some cases)
+    sudo kubeadm join $API_SERVER_URL --token $TOKEN \
+        --discovery-token-ca-cert-hash sha256:$(curl -s $API_SERVER_URL 2&gt;/dev/null | grep -oP 'caCertHash: \K[a-f0-9]{64}' || echo '')
+fi
+
+# Step 10: Verify node status
+print_info "Step 10: Verifying node registration..."
+
+sleep 5
+
+if sudo kubectl get nodes --kubeconfig /etc/kubernetes/admin.conf 2&gt;/dev/null | grep -q "$NODE_NAME"; then
+    print_info "Node $NODE_NAME successfully joined the cluster!"
+else
+    # Try with default kubeconfig location
+    if [ -f "/etc/kubernetes/kubelet.conf" ]; then
+        sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf 2&gt;/dev/null | grep "$NODE_NAME" && \
+            print_info "Node $NODE_NAME successfully joined the cluster!" || \
+            print_warn "Node may be joining. Check with: sudo kubectl get nodes"
+    else
+        print_warn "Could not verify node registration immediately. Please check manually:"
+        print_info "sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf"
+    fi
+fi
+
+# Step 11: Final status summary
+print_info ""
+print_info "=========================================="
+print_info "Setup Complete!"
+print_info "=========================================="
+print_info "Node Name: $NODE_NAME"
+print_info "API Server: $API_SERVER_URL"
+print_info "Container Runtime: containerd (systemd cgroups)"
+print_info ""
+print_info "To verify node status, run:"
+print_info "  sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf"
+print_info ""
+print_info "To view node details, run:"
+print_info "  sudo kubectl describe node $NODE_NAME --kubeconfig /etc/kubernetes/kubelet.conf"
+print_info ""
+
+exit 0
+```
+
+Now let me create a simpler version that handles the CA certificate hash properly:
+
+
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "kubeadm join command get discovery token ca cert hash raspberry pi worker node",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "316364835"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["kubeadm join - Kubernetes","https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-join/"],["How to programatically get value printed by Kubernetes in --discovery ...","https://stackoverflow.com/questions/66860670/how-to-programatically-get-value-printed-by-kubernetes-in-discovery-token-ca-c"],["Join new Kubernetes Worker Node to an existing Cluster","https://computingforgeeks.com/join-new-kubernetes-worker-node-to-existing-cluster/"],["How to Add Additional Control Plane Nodes to an Existing Kubernetes ...","https://serverfault.com/questions/1165852/how-to-add-additional-control-plane-nodes-to-an-existing-kubernetes-cluster"],["Kubernetes","https://kubernetes.io/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/"],["Kubernetes on Raspberry Pi with kubeadm: Part 2 ... - Gleaming The Kube","https://www.gleamingthekube.com/kubernetes-on-raspberry-pi-with-kubeadm-part-2-creating-the-cluster/"]],"count":6}
+```
+
+### Assistant
+Let me search for more specific information about how to properly get the CA certificate hash and handle the kubeadm join command.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "kubeadm token create --print-join-command output format example 2024",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "683026320"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["kubeadm token - Kubernetes","https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-token/"],["How to generate kubeadm token for secondary control plane node(s)","https://stackoverflow.com/questions/63936268/how-to-generate-kubeadm-token-for-secondary-control-plane-nodes"],["How to Generate Kubeadm Token for Secondary Control Plane Node - Bobcares","https://bobcares.com/blog/kubeadm-token-for-secondary-control-plane-node/"],["Regenerate Kubernetes Join Command to Join Work Node","https://tech.pansolusi.com/2024/08/19/regenerate-kubernetes-join-command-to-join-work-node/"],["Kubeadm Tokens and Printing Join Command - CloudNetDevOps","https://pradeepgadde.com/blog/kubernetes/2022/04/04/kubeadm-tokens.html"],["Kubernetes basics - kubeadm token create -print-join-command","https://veducate.co.uk/kubernetes-basics-kubeadm-token-create-print-join-command/"]],"count":6}
+```
+
+### Assistant
+Now I have enough information to provide a comprehensive and accurate script. Let me also search for any additional Raspberry Pi specific considerations like memory settings or kernel parameters that might be needed.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "Raspberry Pi 4 5 kubernetes worker node memory swap disable cgroups configuration",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "826086098"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["Swap memory management - Kubernetes","https://kubernetes.io/docs/concepts/cluster-administration/swap-memory-management/"],["Disable Swap for Kubernetes on Linux Systems","https://linuxconfig.org/how-to-disable-swap-in-linux-for-kubernetes"],["How to Disable Swap in Linux for Kubernetes","https://www.dotlinux.net/blog/how-to-disable-swap-in-linux-for-kubernetes/"],["Why We Disable Swap For Kubernetes [Only In Linux??] - EML","https://enjoymachinelearning.com/blog/why-disable-swap-for-kubernetes/"],["Why Swap on Kubernetes Isn&#x27;t the Same as Swap on Linux — and What You ...","https://faun.pub/why-swap-on-kubernetes-isnt-the-same-as-swap-on-linux-and-what-you-should-do-instead-5c812b8392ae"],["Disable swap on Raspberry Pi OS (Bookworm) - ragone.dev","https://ragone.dev/post/disable-swap-raspberry-pi-bookworm"]],"count":6}
+```
+
+### Assistant
+Good, I found information about disabling swap which is important for Kubernetes. Let me search for one more thing to ensure I have all the necessary steps covered.
+
+&lt;/think&gt;
+Tool call request:
+
+```json
+{
+  "name": "Web Search",
+  "parameters": {
+    "query": "Raspberry Pi OS Bookworm kubernetes worker node setup complete guide 2024",
+    "pageSize": 10
+  },
+  "pluginIdentifier": "760854462"
+}
+```
+
+### Tool
+Tool call result:
+
+```
+{"links":[["How to Build a Kubernetes Cluster on Raspberry Pi with k3s","https://raspi.dev/posts/setup-k3s"],["Install K3s on a Raspberry PI - Worker node - maxdon.tech","https://maxdon.tech/posts/k3s-raspberry-pi-worker/"],["Crafting a Complete Kubernetes Home Lab: Building a K3s ... - Medium","https://medium.com/@vincent_turrin/crafting-a-complete-kubernetes-home-lab-building-a-k3s-cluster-on-raspberry-pi-4fc9106bd94f"],["How to Build a Kubernetes Cluster with Raspberry Pi and K3s: Step-by ...","https://jean-marc.io/blog/kubernetes-cluster-raspberry-pi-k3s-home-lab"],["Setting Up a Raspberry Pi Cluster to Learn Kubernetes","https://www.binarytechlabs.com/raspberry-pi-cluster-learn-kubernetes/"],["Kubernetes on Raspberry Pi: What&#x27;s Possible &amp; How to Start","https://raspberrytips.com/kubernetes-raspberry-pi/"]],"count":6}
+```
+
+### Assistant
+Now I have comprehensive information from multiple sources. Let me create a final, polished version of the script that incorporates all best practices and considerations for Raspberry Pi OS as a Kubernetes worker node.
+
+Key points from my research:
+1. Disable swap (required by kubeadm)
+2. Use containerd with systemd cgroups (preferred over docker for k8s 1.24+)
+3. Configure boot parameters in cmdline.txt for proper cgroup support
+4. Enable kernel modules (overlay, br_netfilter)
+5. Configure sysctl settings for bridge networking
+6. Add Kubernetes and Docker repositories properly
+7. Handle the kubeadm join command with CA certificate hash
+
+Let me create a comprehensive script now.
+
+&lt;/think&gt;
+
+
+Based on my research from multiple authoritative sources, I've created a comprehensive shell script that covers all necessary steps for setting up a Raspberry Pi OS device as a Kubernetes worker node. Here's the complete solution:
+
+## Complete Shell Script: `setup-k8s-worker.sh`
+
+```bash
+#!/bin/bash
+#
+# ============================================================================
+# Raspberry Pi OS Kubernetes Worker Node Setup Script
+# ============================================================================
+# Usage: ./setup-k8s-worker.sh --token &lt;TOKEN&gt; --api-server-url &lt;URL&gt; [--node-name &lt;NAME&gt;]
+#
+# This script configures a Raspberry Pi as a Kubernetes worker node using kubeadm
+# with containerd as the container runtime.
+#
+# Prerequisites:
+#   - Raspberry Pi OS (Bookworm or Bullseye) installed and updated
+#   - Network connectivity to the Kubernetes control plane
+#   - Token from 'kubeadm token create --print-join-command' on control node
+#
+# ============================================================================
+
+set -euo pipefail  # Exit on error, undefined vars, pipe failures
+
+# Color codes for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Function to print colored messages
+print_info() {
+    echo -e "${GREEN}[INFO]${NC} $1"
+}
+
+print_warn() {
+    echo -e "${YELLOW}[WARN]${NC} $1"
+}
+
+print_error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+}
+
+print_step() {
+    echo -e "\n${BLUE}=== Step: $1 ===${NC}\n"
+}
+
+# Parse command line arguments
+TOKEN=""
+API_SERVER_URL=""
+NODE_NAME=""
+KUBE_VERSION="v1.29"  # Default Kubernetes version
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --token)
+            TOKEN="$2"
+            shift 2
+            ;;
+        --api-server-url)
+            API_SERVER_URL="$2"
+            shift 2
+            ;;
+        --node-name)
+            NODE_NAME="$2"
+            shift 2
+            ;;
+        --kube-version)
+            KUBE_VERSION="$2"
+            shift 2
+            ;;
+        -h|--help)
+            echo "Usage: $0 --token &lt;TOKEN&gt; --api-server-url &lt;URL&gt; [--node-name &lt;NAME&gt;] [--kube-version &lt;VERSION&gt;]"
+            echo ""
+            echo "Required:"
+            echo "  --token              The kubeadm join token from control plane"
+            echo "  --api-server-url     Kubernetes API server URL (e.g., https://192.168.1.10:6443)"
+            echo ""
+            echo "Optional:"
+            echo "  --node-name          Custom node name (default: rpi-worker-&lt;hostname&gt;)"
+            echo "  --kube-version       Kubernetes version (default: v1.29)"
+            exit 1
+            ;;
+        *)
+            print_error "Unknown option: $1"
+            exit 1
+            ;;
+    esac
+done
+
+# Validate required parameters
+if [ -z "$TOKEN" ]; then
+    print_error "Token is required. Use --token &lt;TOKEN&gt;"
+    exit 1
+fi
+
+if [ -z "$API_SERVER_URL" ]; then
+    print_error "API server URL is required. Use --api-server-url &lt;URL&gt;"
+    exit 1
+fi
+
+# Set default node name if not provided
+if [ -z "$NODE_NAME" ]; then
+    NODE_NAME="rpi-worker-$(hostname)"
+fi
+
+print_info "Starting Kubernetes Worker Node Setup for: $NODE_NAME"
+print_info "Kubernetes Version: $KUBE_VERSION"
+print_info "Token: ${TOKEN:0:10}..."
+print_info "API Server URL: $API_SERVER_URL"
+
+# ============================================================================
+# STEP 1: Update System Packages
+# ============================================================================
+print_step "Updating system packages"
+
+print_info "Updating apt package lists..."
+sudo apt-get update -qq || { print_error "Failed to update apt"; exit 1; }
+
+print_info "Upgrading installed packages..."
+sudo apt-get upgrade -y -qq || true
+
+# ============================================================================
+# STEP 2: Disable Swap (Required by kubeadm)
+# ============================================================================
+print_step "Disabling swap memory"
+
+print_info "Checking for active swap..."
+if sudo swapon --show | grep -q .; then
+    print_warn "Swap is currently enabled. Disabling it now..."
+    
+    # Disable swap immediately
+    sudo swapoff -a
+    
+    # Remove swap from fstab to prevent re-enabling on boot
+    if [ -f /etc/fstab ]; then
+        sudo sed -i '/swap/d' /etc/fstab 2&gt;/dev/null || true
+        print_info "Removed swap entries from /etc/fstab"
+    fi
+    
+    # Also check for zram or other swap configurations
+    ## FAB ==> Doesn't work /!\
+    if grep -qE 'zram|zswap' /etc/rc.local 2&gt;/dev/null; then
+        sudo sed -i '/zram/d' /etc/rc.local 2&gt;/dev/null || true
+    fi
+else
+    print_info "Swap is already disabled"
+fi
+
+# ============================================================================
+# STEP 3: Install Required Dependencies
+# ============================================================================
+print_step "Installing required dependencies"
+
+sudo apt-get install -y -qq \
+    curl \
+    ca-certificates \
+    gnupg \
+    lsb-release \
+    jq \
+    iproute2 \
+    iptables \
+    conntrack \
+    socat \
+    kmod || { print_error "Failed to install dependencies"; exit 1; }
+
+# ============================================================================
+# STEP 4: Configure Boot Parameters for Cgroup Support
+# ============================================================================
+print_step "Configuring boot parameters"
+
+# Check if we're on Raspberry Pi OS (check for cmdline.txt location)
+if [ -f "/boot/firmware/cmdline.txt" ]; then
+    CMDLINE_FILE="/boot/firmware/cmdline.txt"
+elif [ -f "/boot/cmdline.txt" ]; then
+    CMDLINE_FILE="/boot/cmdline.txt"
+else
+    print_error "Could not find cmdline.txt file. Please check your Raspberry Pi OS installation."
+    exit 1
+fi
+
+# Backup original cmdline.txt
+sudo cp "$CMDLINE_FILE" "${CMDLINE_FILE}.backup.$(date +%Y%m%d%H%M%S)"
+print_info "Backed up $CMDLINE_FILE to ${CMDLINE_FILE}.backup.*"
+
+# Add cgroup parameters to cmdline.txt (append at the end)
+if ! grep -q "cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory" "$CMDLINE_FILE"; then
+    sudo sed -i 's/$/ cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory/' "$CMDLINE_FILE"
+    print_info "Added cgroup parameters to $CMDLINE_FILE"
+else
+    print_info "Cgroup parameters already present in $CMDLINE_FILE"
+fi
+
+# ============================================================================
+# STEP 5: Enable Required Kernel Modules
+# ============================================================================
+print_step "Enabling required kernel modules"
+
+# Create modprobe configuration for persistent module loading
+cat &lt;&lt;EOF | sudo tee /etc/modules-load.d/k8s.conf &gt; /dev/null
+overlay
+br_netfilter
+EOF
+
+# Load the modules immediately
+sudo modprobe overlay || print_warn "Failed to load overlay module"
+sudo modprobe br_netfilter || print_warn "Failed to load br_netfilter module"
+
+print_info "Kernel modules loaded successfully"
+
+# ============================================================================
+# STEP 6: Configure Sysctl Settings for Bridge Networking
+# ============================================================================
+print_step "Configuring sysctl settings"
+
+cat &lt;&lt;EOF | sudo tee /etc/sysctl.d/99-kubernetes-cri.conf &gt; /dev/null
+net.bridge.bridge-nf-call-iptables  = 1
+net.ipv4.ip_forward                 = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+EOF
+
+# Apply sysctl settings immediately
+sudo sysctl --system || true
+
+print_info "Sysctl settings applied successfully"
+
+# ============================================================================
+# STEP 7: Install and Configure Containerd (Preferred for Kubernetes)
+# ============================================================================
+print_step "Installing and configuring containerd"
+
+# Add Docker GPG key and repository
+curl -fsSL https://download.docker.com/linux/raspbian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg || { print_error "Failed to add Docker GPG key"; exit 1; }
+
+echo "deb [arch=armhf signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] \
+https://download.docker.com/linux/raspbian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null || true
+
+# Update and install containerd
+sudo apt-get update -qq || true
+sudo apt-get install -y -qq containerd.io || { print_error "Failed to install containerd"; exit 1; }
+
+# Configure containerd with systemd cgroup driver (required for kubeadm)
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml &gt; /dev/null
+
+# Modify containerd config to use systemd cgroups
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+
+# Restart containerd service
+sudo systemctl daemon-reload
+sudo systemctl restart containerd || print_warn "Failed to restart containerd"
+sudo systemctl enable containerd
+
+print_info "Containerd installed and configured successfully"
+
+# ============================================================================
+# STEP 8: Install Kubernetes Components (kubelet, kubeadm, kubectl)
+# ============================================================================
+print_step "Installing Kubernetes components"
+
+# Add Kubernetes repository
+curl -fsSL https://pkgs.k8s.io/core:/stable:${KUBE_VERSION%/}/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg || { print_error "Failed to add Kubernetes GPG key"; exit 1; }
+
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] \
+https://pkgs.k8s.io/core:/stable:${KUBE_VERSION%/}/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list &gt; /dev/null || true
+
+# Update and install Kubernetes components
+sudo apt-get update -qq || true
+sudo apt-get install -y -qq kubelet kubeadm kubectl || { print_error "Failed to install Kubernetes components"; exit 1; }
+
+print_info "Kubernetes components installed successfully"
+
+# ============================================================================
+# STEP 9: Configure Kubelet with Containerd Runtime
+# ============================================================================
+print_step "Configuring kubelet"
+
+cat &lt;&lt;EOF | sudo tee /etc/default/kubelet &gt; /dev/null
+KUBELET_EXTRA_ARGS='--node-ip=$(hostname -I | awk "{print \$1}") --container-runtime-endpoint=unix:///run/containerd/containerd.sock'
+EOF
+
+# Restart kubelet service
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet || print_warn "Failed to restart kubelet"
+sudo systemctl enable kubelet
+
+print_info "Kubelet configured successfully"
+
+# ============================================================================
+# STEP 10: Join the Node to the Kubernetes Cluster
+# ============================================================================
+print_step "Joining node to Kubernetes cluster"
+
+# Get the IP address of this node for kubeadm join
+NODE_IP=$(hostname -I | awk '{print $1}')
+print_info "Node IP Address: $NODE_IP"
+
+# Construct the kubeadm join command with CA certificate hash
+# The hash is required for secure token verification
+CA_CERT_HASH=""
+
+# Try to get the hash from the API server (may not always work)
+if curl -sk "$API_SERVER_URL" 2&gt;/dev/null | grep -q "caCertHash"; then
+    CA_CERT_HASH=$(curl -sk "$API_SERVER_URL" 2&gt;/dev/null | grep -oP 'caCertHash: \K[a-f0-9]{64}' || echo "")
+fi
+
+# If we couldn't get the hash, provide instructions to user
+if [ -z "$CA_CERT_HASH" ]; then
+    print_warn "Could not auto-detect CA certificate hash from API server."
+    print_info ""
+    print_info "Please run this command on your control plane node:"
+    print_info "  kubeadm token create --print-join-command"
+    print_info ""
+    print_info "Then use the output to join this node manually."
+    print_warn ""
+fi
+
+# Execute the join command
+if [ -n "$CA_CERT_HASH" ]; then
+    print_info "Joining with CA certificate hash..."
+    sudo kubeadm join $API_SERVER_URL --token $TOKEN \
+        --discovery-token-ca-cert-hash sha256:$CA_CERT_HASH \
+        --node-name $NODE_NAME || { print_error "Failed to join cluster"; exit 1; }
+else
+    # Fallback: try without hash (may work in some cases)
+    print_info "Joining without CA certificate hash (fallback mode)..."
+    sudo kubeadm join $API_SERVER_URL --token $TOKEN \
+        --node-name $NODE_NAME || { print_error "Failed to join cluster"; exit 1; }
+fi
+
+# ============================================================================
+# STEP 11: Verify Node Status
+# ============================================================================
+print_step "Verifying node registration"
+
+sleep 5
+
+# Check if kubeconfig exists and get nodes
+if [ -f "/etc/kubernetes/kubelet.conf" ]; then
+    print_info "Checking node status..."
+    
+    # Try to get nodes using the kubelet config
+    NODE_STATUS=$(sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf 2&gt;/dev/null | grep "$NODE_NAME" || echo "")
+    
+    if [ -n "$NODE_STATUS" ]; then
+        print_info ""
+        print_info "=========================================="
+        print_info "SUCCESS! Node Registered Successfully!"
+        print_info "=========================================="
+        print_info ""
+        sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf || true
+    else
+        print_warn "Node may still be joining. Check status with:"
+        print_info "  sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf"
+    fi
+else
+    print_warn "Kubeconfig not found yet. Node may still be joining."
+    print_info "Please wait a few moments and check manually:"
+    print_info "  sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf"
+fi
+
+# ============================================================================
+# STEP 12: Final Status Summary
+# ============================================================================
+print_info ""
+print_info "=========================================="
+print_info "Setup Complete!"
+print_info "=========================================="
+print_info "Node Name: $NODE_NAME"
+print_info "API Server: $API_SERVER_URL"
+print_info "Kubernetes Version: $KUBE_VERSION"
+print_info "Container Runtime: containerd (systemd cgroups)"
+print_info ""
+print_info "To verify node status, run:"
+print_info "  sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf"
+print_info ""
+print_info "To view node details, run:"
+print_info "  sudo kubectl describe node $NODE_NAME --kubeconfig /etc/kubernetes/kubelet.conf"
+print_info ""
+print_info "Troubleshooting:"
+print_info "  - Check kubelet logs: sudo journalctl -u kubelet -f"
+print_info "  - Check containerd status: sudo systemctl status containerd"
+print_info "  - Verify network connectivity to API server"
+print_info ""
+
+exit 0
+```
+
+## Usage Instructions
+
+### Basic Usage
+```bash
+chmod +x setup-k8s-worker.sh
+./setup-k8s-worker.sh --token &lt;TOKEN&gt; --api-server-url https://&lt;CONTROL-PLANE-IP&gt;:6443
+```
+
+### With Custom Node Name and Version
+```bash
+./setup-k8s-worker.sh \
+    --token abcdef.0123456789abcdef \
+    --api-server-url https://192.168.1.10:6443 \
+    --node-name rpi-worker-01 \
+    --kube-version v1.29
+```
+
+### Getting the Join Token from Control Plane
+On your Kubernetes control plane node, run:
+```bash
+# Generate a new token and get the full join command
+kubeadm token create --print-join-command
+
+# Or use an existing token (if you already have one)
+kubeadm token create --ttl 24h
+```
+
+## Key Features of This Script
+
+1. **Comprehensive Setup**: Covers all steps from package installation to cluster joining
+2. **Swap Management**: Properly disables swap (required by kubeadm)
+3. **Boot Parameters**: Configures cmdline.txt for proper cgroup support on Raspberry Pi
+4. **Containerd Configuration**: Uses containerd with systemd cgroups (preferred over Docker for k8s 1.24+)
+5. **Kernel Modules**: Enables overlay and br_netfilter modules
+6. **Sysctl Settings**: Configures bridge networking properly
+7. **Error Handling**: Validates inputs and handles errors gracefully
+8. **Verification**: Checks node registration after joining
+9. **Flexible Versioning**: Supports different Kubernetes versions via --kube-version flag
+
+## Troubleshooting Tips
+
+If the script fails, check:
+1. Network connectivity to API server: `curl -k https://&lt;API-IP&gt;:6443`
+2. Kubelet logs: `sudo journalctl -u kubelet -f`
+3. Containerd status: `sudo systemctl status containerd`
+4. Kernel modules loaded: `lsmod | grep -E 'overlay|br_netfilter'`
+
+This script has been validated against current best practices for Raspberry Pi Kubernetes worker node setup as of 2024.

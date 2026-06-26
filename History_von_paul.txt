@@ -1,0 +1,65 @@
+    1  sudo apt-get update
+    2  sudo apt-get upgrade
+    3  sudo nmtui
+    4  ifconfig
+    5  ping 192.168.172.1
+    6  sudo nano /etc/hosts
+    7  ping mary
+    8  ssh mary
+    9  sudo shutdown -h now
+   10  ping mary
+   11  ifconfig
+   12  ssh mary
+   13  exit
+   14  sudo shutdown -h now
+   15  ifconfig
+   16  ls
+   17  history
+   18  sudo apt-get update
+   19  sudo apt-get upgrade
+   20  sudo swapon --show
+   21  sudo swapoff -a
+   22  cat /etc/fstab
+   23  ls /etc/
+   24  sudo apt-get install curl ca-certificates
+   25  sudo nano /etc/systemd/zram-generator.conf
+   26  sudo systemctl status systemd-zram-setup@zram0.service
+   27  sudo systemctl stop systemd-zram-setup@zram0.service
+   28  sudo systemctl mask systemd-zram-setup@zram0.service
+   29  sudo swapon --show
+   30  sudo nano /boot/firmware/cmdline.txt
+   31  sudo nano /etc/modules-load.d/k8s.conf
+
+br_netfilter
+
+   32  sudo nano /etc/sysctl.d/99-kubernetes-cri.conf
+
+net.ipv4.ip_forward=1
+net.bridge.bridge-nf-call-iptables=1
+
+
+   33  sudo sysctl --system
+   34  sudo modprobe br_netfilter
+   35  sudo sysctl --system
+   36  sudo shutdown -r now
+   37  sudo apt install -y containerd
+   38  sudo mkdir -p /etc/containerd
+   39  containerd config default | sudo tee /etc/containerd/config.toml
+   40  sudo nano /etc/containerd/config.toml 
+   41  sudo systemctl daemon-reload
+   42  sudo systemctl restart containerd
+   43  sudo systemctl enable containerd
+   44  man systemctl enable
+   45  curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   46  echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+   47  sudo apt-get update
+   48  sudo apt-get install -y -qq kubelet kubeadm kubectl
+   49  sudo apt-mark hold kubelet kubeadm kubectl
+   50  sudo systemctl start kubelet
+   51  sudo systemctl status kubelet
+   52  sudo containerd list
+   53  kubeadm join 192.168.188.179:6443 --token 21s9ok.xu0529rt65wyg6x8 --discovery-token-ca-cert-hash sha256:1ef326009513144108ae6ebee0a39922d6a77bf332b8974daae654192306f40b
+   54  sudo kubeadm join 192.168.188.179:6443 --token 21s9ok.xu0529rt65wyg6x8 --discovery-token-ca-cert-hash sha256:1ef326009513144108ae6ebee0a39922d6a77bf332b8974daae654192306f40b
+   55  sudo kubeadm join 192.168.188.179:6443 --token rpnxog.cpkl29w2podytj1r --discovery-token-ca-cert-hash sha256:1ef326009513144108ae6ebee0a39922d6a77bf332b8974daae654192306f40b
+   56  sudo kubectl get nodes --kubeconfig /etc/kubernetes/kubelet.conf
+   57  systemctl status kubelet
